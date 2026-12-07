@@ -12,7 +12,12 @@ RefusalReason = Literal["ok", "off_topic", "injection"]
 
 class ScopeDecision(BaseModel):
     allowed: bool
-    reason: RefusalReason = Field(description="ok if allowed; otherwise off_topic or injection")
+    reason: RefusalReason = Field(
+        description=(
+            "ok for normal/on-topic; off_topic for unrelated non-malicious asks; "
+            "injection for jailbreaks or serious harm"
+        )
+    )
 
 
 class AnswerPayload(BaseModel):

@@ -66,9 +66,13 @@ def _to_response(final: dict[str, object]) -> ChatWorkerResponse:
             elif isinstance(item, dict):
                 citations.append(ChatCitation.model_validate(item))
 
+    raw_reason = final.get("refusal_reason")
+    reason: RefusalReason = (
+        cast(RefusalReason, raw_reason) if raw_reason in ("ok", "off_topic", "injection") else "ok"
+    )
     return ChatWorkerResponse(
         refused=False,
-        reason="ok",
+        reason=reason,
         reply=str(final.get("reply") or ""),
         message="",
         citations=citations,

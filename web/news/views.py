@@ -733,7 +733,7 @@ def _chat(request: HttpRequest) -> JsonResponse:
         {
             "ok": True,
             "refused": False,
-            "reason": "ok",
+            "reason": result.reason,
             "reply": result.reply,
             "citations": [c.model_dump() for c in result.citations],
         }

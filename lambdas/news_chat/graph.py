@@ -100,14 +100,16 @@ def classify(state: ChatState) -> dict[str, Any]:
         ]
     )
     decision = result if isinstance(result, ScopeDecision) else ScopeDecision.model_validate(result)
-    if not decision.allowed:
-        reason: RefusalReason = (
-            decision.reason if decision.reason in ("off_topic", "injection") else "off_topic"
-        )
+    reason: RefusalReason = (
+        decision.reason if decision.reason in ("ok", "off_topic", "injection") else "ok"
+    )
+    # Soft policy: only injection refuses. off_topic is kept on the response for
+    # metering / abuse handling but the turn still answers.
+    if not decision.allowed and reason == "injection":
         return {
             "allowed": False,
-            "refusal_reason": reason,
-            "refusal_message": REFUSAL_COPY.get(reason) or REFUSAL_COPY["off_topic"],
+            "refusal_reason": "injection",
+            "refusal_message": REFUSAL_COPY["injection"],
             "refused": True,
             "reply": "",
             "citations": [],
@@ -116,7 +118,7 @@ def classify(state: ChatState) -> dict[str, Any]:
     known = collect_known_articles(list(state.get("chunks") or []))
     return {
         "allowed": True,
-        "refusal_reason": "ok",
+        "refusal_reason": reason if reason in ("ok", "off_topic") else "ok",
         "refused": False,
         "known_by_id": known,
         "searched_ids": [],
