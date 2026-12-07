@@ -25,7 +25,8 @@ def process_feed_item(item: FeedItem) -> dict[str, Any]:
             "published_at": item.published_at,
             "image_url": item.thumbnail,
             "feed_language": item.feed_language or "",
-        }
+        },
+        config={"run_name": "news-enrich"},
     )
     return {
         "feed_id": item.feed_id,

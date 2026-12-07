@@ -29,6 +29,7 @@ def get_brief_model():
             region_name=_bedrock_region(),
             temperature=0.2,
             max_tokens=2000,
+            name="brief-builder-evaluate",
             **model_tracing_kwargs(),
         )
     return _brief

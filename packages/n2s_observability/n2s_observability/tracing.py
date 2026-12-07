@@ -28,6 +28,11 @@ def model_tracing_kwargs() -> dict[str, Any]:
     Prefer this over ``runnable.with_config(...)``: wrapping yields a
     ``RunnableBinding`` without ``with_structured_output`` / ``bind_tools``.
     Optional ``LANGFUSE_TAGS`` (comma-separated) becomes ``metadata.langfuse_tags``.
+
+    Pass a distinct ``name=...`` to ``init_chat_model`` (e.g. ``news-chat-answer``)
+    so Langfuse observations are not all labeled ``ChatBedrockConverse``. Set
+    ``config={"run_name": "..."}`` on graph/chain ``invoke`` for the top-level
+    trace name.
     """
     if not tracing_enabled():
         return {}

@@ -100,7 +100,7 @@ APP_ENV=dev just upsert-langfuse
 # APP_ENV=prod just upsert-langfuse
 ```
 
-Terraform injects `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_TRACING_ENVIRONMENT` (`development` / `production`), `LANGFUSE_TAGS` (worker name), and `LANGCHAIN_CALLBACKS_BACKGROUND=false`. Optional per-worker `langfuse_sample_rate` sets `LANGFUSE_SAMPLE_RATE` (e.g. `0.01` / `0.2` / `1.0`).
+Terraform injects `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_TRACING_ENVIRONMENT` (`development` / `production`), `LANGFUSE_TAGS` (worker name), and `LANGCHAIN_CALLBACKS_BACKGROUND=false`. Optional per-worker `langfuse_sample_rate` sets `LANGFUSE_SAMPLE_RATE` (e.g. `0.01` / `1.0`).
 
 ## Prerequisites
 

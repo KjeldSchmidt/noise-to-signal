@@ -33,6 +33,7 @@ def get_classifier_model():
             region_name=_bedrock_region(),
             temperature=0.0,
             max_tokens=200,
+            name="news-chat-classify",
             **model_tracing_kwargs(),
         )
     return _classifier
@@ -47,6 +48,7 @@ def get_answer_model():
             region_name=_bedrock_region(),
             temperature=0.2,
             max_tokens=800,
+            name="news-chat-answer",
             **model_tracing_kwargs(),
         )
     return _answer

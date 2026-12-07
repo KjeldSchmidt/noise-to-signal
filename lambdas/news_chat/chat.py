@@ -77,5 +77,5 @@ def _to_response(final: dict[str, object]) -> ChatWorkerResponse:
 
 def run_chat(req: ChatWorkerRequest) -> ChatWorkerResponse:
     """Invoke the compiled chat graph for one worker request."""
-    final = chat_graph.invoke(_initial_state(req))
+    final = chat_graph.invoke(_initial_state(req), config={"run_name": "news-chat"})
     return _to_response(final)

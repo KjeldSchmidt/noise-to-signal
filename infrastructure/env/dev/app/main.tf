@@ -104,7 +104,7 @@ module "workers" {
       invoke_bedrock       = true
       use_agentcore_memory = true
       langfuse_tracing     = true
-      langfuse_sample_rate = 0.2
+      langfuse_sample_rate = 1.0
       memory_size          = 1024
       timeout              = 90
     }

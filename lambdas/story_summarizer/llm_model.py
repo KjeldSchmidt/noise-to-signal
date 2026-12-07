@@ -31,6 +31,7 @@ def get_summary_model():
             region_name=_bedrock_region(),
             temperature=0.2,
             max_tokens=1800,
+            name="story-summarizer",
             **model_tracing_kwargs(),
         )
     return _summary

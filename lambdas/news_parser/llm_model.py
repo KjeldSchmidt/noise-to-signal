@@ -31,6 +31,7 @@ def get_extract_model():
             region_name=_bedrock_region(),
             temperature=0.0,
             max_tokens=400,
+            name="news-enrich-extract",
             **model_tracing_kwargs(),
         )
     return _model

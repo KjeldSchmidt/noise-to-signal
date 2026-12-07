@@ -25,7 +25,8 @@ def run_build(req: BriefBuilderRequest) -> None:
                 "candidates": [],
                 "selected": [],
                 "error": "",
-            }
+            },
+            config={"run_name": "brief-builder"},
         )
     except Exception as exc:
         logger.exception("brief build failed user=%s brief=%s", req.user_id, req.brief_id)

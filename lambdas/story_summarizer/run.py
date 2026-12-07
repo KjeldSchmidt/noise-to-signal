@@ -26,7 +26,10 @@ def run_summary(story_thread_id: int) -> dict[str, Any]:
 
     model = get_summary_model().with_structured_output(StoryThreadMultilangDigest)
     message = build_summary_user_message(context)
-    digest = model.invoke([SystemMessage(content=SUMMARY_SYSTEM), HumanMessage(content=message)])
+    digest = model.invoke(
+        [SystemMessage(content=SUMMARY_SYSTEM), HumanMessage(content=message)],
+        config={"run_name": "story-summarizer"},
+    )
     if not isinstance(digest, StoryThreadMultilangDigest):
         digest = StoryThreadMultilangDigest.model_validate(digest)
 
