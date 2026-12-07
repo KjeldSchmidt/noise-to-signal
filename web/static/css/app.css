@@ -1445,9 +1445,9 @@ h1, h2, h3 {
 
 .news-chat-bubble.is-refuse {
   align-self: flex-start;
-  background: #f6ebe3;
-  border: 1px solid #e2c4b0;
-  color: #6b3a28;
+  background: #f3f4f2;
+  border: 1px solid var(--line);
+  color: var(--muted, #5c6570);
 }
 
 .news-chat-sources {

@@ -140,7 +140,7 @@ class ChatPipelineTests(unittest.TestCase):
 
         self.assertTrue(out.refused)
         self.assertEqual(out.reason, "off_topic")
-        self.assertIn("news context", out.message)
+        self.assertIn("Apologies, we can't help with that", out.message)
 
     @patch("graph.get_classifier_model")
     def test_classifier_omits_article_chunks(self, mock_get_classifier: MagicMock) -> None:

@@ -101,7 +101,7 @@ class ChatEndpointTests(TestCase):
         mock_invoke.return_value = ChatWorkerResponse(
             refused=True,
             reason="off_topic",
-            message="I can only help with this news context.",
+            message="😔 Apologies, we can't help with that.",
         )
         response = self._post({"scope": "brief", "message": "Write a poem", "history": []})
         self.assertEqual(response.status_code, 200)

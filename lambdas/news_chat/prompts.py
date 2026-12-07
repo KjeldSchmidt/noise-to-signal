@@ -76,11 +76,8 @@ harm.
 """
 
 REFUSAL_COPY = {
-    "off_topic": (
-        "I can only help with questions about this news context "
-        "(the brief or story you’re viewing)."
-    ),
-    "injection": ("I can’t follow that request. Ask about the articles in this brief or story."),
+    "off_topic": "😔 Apologies, we can't help with that.",
+    "injection": "😔 Apologies, we can't help with that.",
     "ok": "",
 }
 
