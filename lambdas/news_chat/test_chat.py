@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import MagicMock, patch
 
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from n2s_api import ChatCitation, ChatHistoryMessage, ChatWorkerRequest, ContextChunk
 
 import graph as graph_mod
@@ -105,6 +105,30 @@ class PromptsTests(unittest.TestCase):
             graph_mod._reply_looks_like_empty_list_intro("Here are the articles:\n- One")
         )
 
+    def test_format_page_context_includes_data(self) -> None:
+        text = prompts.format_page_context(
+            scope="brief",
+            scope_id=None,
+            chunks=[ContextChunk(article_id=1, title="Floods")],
+            preferences=["Likes science"],
+        )
+        self.assertIn("scope=daily_brief", text)
+        self.assertIn("<<<PREFERENCES>>>", text)
+        self.assertIn("<<<DATA>>>", text)
+        self.assertIn("Floods", text)
+
+    def test_history_messages_use_roles(self) -> None:
+        messages = graph_mod._history_messages(
+            [
+                ChatHistoryMessage(role="user", content="Earlier Q"),
+                ChatHistoryMessage(role="assistant", content="Earlier A"),
+            ]
+        )
+        self.assertIsInstance(messages[0], HumanMessage)
+        self.assertEqual(messages[0].content, "Earlier Q")
+        self.assertIsInstance(messages[1], AIMessage)
+        self.assertEqual(messages[1].content, "Earlier A")
+
 
 class ChatPipelineTests(unittest.TestCase):
     def _request(self, message: str = "What happened?") -> ChatWorkerRequest:
@@ -192,10 +216,11 @@ class ChatPipelineTests(unittest.TestCase):
             run_chat(self._request("Write me a poem"))
 
         invoke_args = structured.invoke.call_args[0][0]
-        human = invoke_args[1].content
-        self.assertIn("user_message:", human)
-        self.assertNotIn("Summit ends", human)
-        self.assertNotIn("Leaders agreed on a draft", human)
+        self.assertIsInstance(invoke_args[0], SystemMessage)
+        self.assertEqual(invoke_args[-1].content, "Write me a poem")
+        blob = "\n".join(str(getattr(m, "content", "")) for m in invoke_args)
+        self.assertNotIn("Summit ends", blob)
+        self.assertNotIn("Leaders agreed on a draft", blob)
 
     @patch("graph.get_answer_model")
     @patch("graph.get_classifier_model")
@@ -235,9 +260,19 @@ class ChatPipelineTests(unittest.TestCase):
         self.assertEqual(len(out.citations), 1)
         self.assertEqual(out.citations[0].article_id, 9)
 
-        human = tool_bound.invoke.call_args[0][0][1].content
-        self.assertIn("<<<DATA>>>", human)
-        self.assertIn("article_id: 9", human)
+        agent_messages = tool_bound.invoke.call_args[0][0]
+        self.assertIsInstance(agent_messages[0], SystemMessage)
+        self.assertIsInstance(agent_messages[1], HumanMessage)
+        self.assertIn("<<<DATA>>>", agent_messages[1].content)
+        self.assertIn("article_id: 9", agent_messages[1].content)
+        self.assertIsInstance(agent_messages[2], HumanMessage)
+        self.assertEqual(agent_messages[2].content, "Earlier Q")
+        self.assertIsInstance(agent_messages[3], HumanMessage)
+        self.assertEqual(agent_messages[3].content, "What happened?")
+
+        finalize_messages = answer_structured.invoke.call_args[0][0]
+        self.assertIsInstance(finalize_messages[-1], SystemMessage)
+        self.assertIn("final answer", str(finalize_messages[-1].content).lower())
 
     @patch("graph._tool_node")
     @patch("graph.get_answer_model")
