@@ -21,30 +21,40 @@ def _langfuse_tags() -> list[str]:
     return [t.strip() for t in tags_raw.split(",") if t.strip()]
 
 
-def model_tracing_kwargs() -> dict[str, Any]:
+def invoke_tracing_config(run_name: str) -> dict[str, Any]:
     """
-    Kwargs for ``init_chat_model`` / ``BaseChatModel``.
+    ``RunnableConfig`` fragment for a top-level graph/chain ``invoke``.
 
-    Prefer this over ``runnable.with_config(...)``: wrapping yields a
-    ``RunnableBinding`` without ``with_structured_output`` / ``bind_tools``.
-    Optional ``LANGFUSE_TAGS`` (comma-separated) becomes ``metadata.langfuse_tags``.
+    Attach the Langfuse ``CallbackHandler`` here — not on ``init_chat_model`` —
+    so nested LLM/tool calls become child observations of one trace. Model-level
+    callbacks each open a new root trace (e.g. tool-calling turn vs finalize).
 
     Pass a distinct ``name=...`` to ``init_chat_model`` (e.g. ``news-chat-answer``)
-    so Langfuse observations are not all labeled ``ChatBedrockConverse``. Set
-    ``config={"run_name": "..."}`` on graph/chain ``invoke`` for the top-level
-    trace name.
+    so generation observations are not all labeled ``ChatBedrockConverse``.
     """
+    config: dict[str, Any] = {"run_name": run_name}
     if not tracing_enabled():
-        return {}
+        return config
 
     from langfuse.langchain import CallbackHandler
 
     os.environ.setdefault("LANGCHAIN_CALLBACKS_BACKGROUND", "false")
-    kwargs: dict[str, Any] = {"callbacks": [CallbackHandler()]}
+    config["callbacks"] = [CallbackHandler()]
     tags = _langfuse_tags()
     if tags:
-        kwargs["metadata"] = {"langfuse_tags": tags}
-    return kwargs
+        config["metadata"] = {"langfuse_tags": tags}
+    return config
+
+
+def model_tracing_kwargs() -> dict[str, Any]:
+    """
+    Deprecated no-op for ``init_chat_model``.
+
+    Prefer :func:`invoke_tracing_config` on graph/chain ``invoke``. Attaching
+    Langfuse callbacks at model construction opens a separate root trace per
+    ``model.invoke`` and breaks agent-turn nesting.
+    """
+    return {}
 
 
 def flush_tracing() -> None:

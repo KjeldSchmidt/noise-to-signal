@@ -2,6 +2,16 @@
 
 from __future__ import annotations
 
-from n2s_observability.tracing import flush_tracing, model_tracing_kwargs, tracing_enabled
+from n2s_observability.tracing import (
+    flush_tracing,
+    invoke_tracing_config,
+    model_tracing_kwargs,
+    tracing_enabled,
+)
 
-__all__ = ["flush_tracing", "model_tracing_kwargs", "tracing_enabled"]
+__all__ = [
+    "flush_tracing",
+    "invoke_tracing_config",
+    "model_tracing_kwargs",
+    "tracing_enabled",
+]

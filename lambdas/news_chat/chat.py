@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Literal, cast
 
 from n2s_api import ChatCitation, ChatWorkerRequest, ChatWorkerResponse
+from n2s_observability import invoke_tracing_config
 
 from graph import chat_graph
 from state import ChatState
@@ -81,5 +82,5 @@ def _to_response(final: dict[str, object]) -> ChatWorkerResponse:
 
 def run_chat(req: ChatWorkerRequest) -> ChatWorkerResponse:
     """Invoke the compiled chat graph for one worker request."""
-    final = chat_graph.invoke(_initial_state(req), config={"run_name": "news-chat"})
+    final = chat_graph.invoke(_initial_state(req), config=invoke_tracing_config("news-chat"))
     return _to_response(final)

@@ -11,6 +11,7 @@ from n2s_api import (
     StoryThreadMultilangDigest,
     StoryThreadSummaryUpdateRequest,
 )
+from n2s_observability import invoke_tracing_config
 from n2s_web_client import get_story_thread_summary_context, update_story_thread_summary
 
 from llm_model import get_summary_model
@@ -28,7 +29,7 @@ def run_summary(story_thread_id: int) -> dict[str, Any]:
     message = build_summary_user_message(context)
     digest = model.invoke(
         [SystemMessage(content=SUMMARY_SYSTEM), HumanMessage(content=message)],
-        config={"run_name": "story-summarizer"},
+        config=invoke_tracing_config("story-summarizer"),
     )
     if not isinstance(digest, StoryThreadMultilangDigest):
         digest = StoryThreadMultilangDigest.model_validate(digest)

@@ -9,7 +9,7 @@ All **LLM and embedding** invocations must go through LangChain (e.g. `init_chat
 
 ## Why
 
-- Langfuse (via `n2s_observability.model_tracing_kwargs` on `init_chat_model`) traces model I/O as child observations
+- Langfuse (via `n2s_observability.invoke_tracing_config` on graph/chain `invoke`) nests model I/O and tools under one trace per worker turn
 - Structured output, retries, and provider swaps stay consistent with `brief_builder`, `news_chat`, and `news_parser`
 
 ## Do
@@ -17,9 +17,13 @@ All **LLM and embedding** invocations must go through LangChain (e.g. `init_chat
 ```python
 # Chat / extract
 from langchain.chat_models import init_chat_model
-model = init_chat_model(..., model_provider="bedrock_converse")
+from n2s_observability import invoke_tracing_config
+
+model = init_chat_model(..., model_provider="bedrock_converse", name="news-chat-answer")
 structured = model.with_structured_output(MySchema)
-structured.invoke([...])
+# Attach Langfuse at the top-level invoke — not on init_chat_model — so tool
+# rounds and finalize share one trace.
+graph.invoke(state, config=invoke_tracing_config("news-chat"))
 
 # Embeddings (Cohere on Bedrock)
 from langchain_aws import BedrockEmbeddings
@@ -35,6 +39,9 @@ BedrockEmbeddings(
 # ❌ Raw Bedrock for chat or embeddings
 boto3.client("bedrock-runtime").converse(...)
 boto3.client("bedrock-runtime").invoke_model(...)
+
+# ❌ Langfuse CallbackHandler on init_chat_model — each model.invoke is a new root trace
+init_chat_model(..., callbacks=[CallbackHandler()])
 ```
 
 ## Exceptions

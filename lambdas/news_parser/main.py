@@ -6,7 +6,7 @@ import logging
 from typing import Any
 
 from n2s_api import FeedItem
-from n2s_observability import flush_tracing
+from n2s_observability import flush_tracing, invoke_tracing_config
 
 from graph import enrich_graph
 
@@ -26,7 +26,7 @@ def process_feed_item(item: FeedItem) -> dict[str, Any]:
             "image_url": item.thumbnail,
             "feed_language": item.feed_language or "",
         },
-        config={"run_name": "news-enrich"},
+        config=invoke_tracing_config("news-enrich"),
     )
     return {
         "feed_id": item.feed_id,

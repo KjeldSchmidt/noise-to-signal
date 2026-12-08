@@ -6,7 +6,6 @@ import os
 
 from langchain.chat_models import init_chat_model
 from n2s_api.tunables import BRIEF_MODEL_ID
-from n2s_observability import model_tracing_kwargs
 
 _brief = None
 
@@ -30,6 +29,5 @@ def get_brief_model():
             temperature=0.2,
             max_tokens=2000,
             name="brief-builder-evaluate",
-            **model_tracing_kwargs(),
         )
     return _brief

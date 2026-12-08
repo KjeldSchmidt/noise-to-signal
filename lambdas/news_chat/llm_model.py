@@ -6,7 +6,6 @@ import os
 
 from langchain.chat_models import init_chat_model
 from n2s_api.tunables import CHAT_ANSWER_MODEL_ID, CHAT_CLASSIFIER_MODEL_ID
-from n2s_observability import model_tracing_kwargs
 
 CLASSIFIER_MODEL_ID = CHAT_CLASSIFIER_MODEL_ID
 ANSWER_MODEL_ID = CHAT_ANSWER_MODEL_ID
@@ -34,7 +33,6 @@ def get_classifier_model():
             temperature=0.0,
             max_tokens=200,
             name="news-chat-classify",
-            **model_tracing_kwargs(),
         )
     return _classifier
 
@@ -49,6 +47,5 @@ def get_answer_model():
             temperature=0.2,
             max_tokens=800,
             name="news-chat-answer",
-            **model_tracing_kwargs(),
         )
     return _answer

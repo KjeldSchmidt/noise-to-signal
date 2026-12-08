@@ -6,7 +6,6 @@ import os
 
 from langchain.chat_models import init_chat_model
 from n2s_api.tunables import STORY_SUMMARY_MODEL_ID
-from n2s_observability import model_tracing_kwargs
 
 SUMMARY_MODEL_ID = STORY_SUMMARY_MODEL_ID
 
@@ -32,6 +31,5 @@ def get_summary_model():
             temperature=0.2,
             max_tokens=1800,
             name="story-summarizer",
-            **model_tracing_kwargs(),
         )
     return _summary

@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 
 from n2s_api import BriefBuilderRequest, BriefCompleteRequest
+from n2s_observability import invoke_tracing_config
 from n2s_preferences import get_preference_client
 from n2s_web_client import complete_brief
 
@@ -26,7 +27,7 @@ def run_build(req: BriefBuilderRequest) -> None:
                 "selected": [],
                 "error": "",
             },
-            config={"run_name": "brief-builder"},
+            config=invoke_tracing_config("brief-builder"),
         )
     except Exception as exc:
         logger.exception("brief build failed user=%s brief=%s", req.user_id, req.brief_id)

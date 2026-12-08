@@ -6,7 +6,6 @@ import os
 
 from langchain.chat_models import init_chat_model
 from n2s_api.tunables import EXTRACT_MODEL_ID
-from n2s_observability import model_tracing_kwargs
 
 # On-demand Nova requires an inference profile ID, not the bare foundation-model ID.
 
@@ -32,6 +31,5 @@ def get_extract_model():
             temperature=0.0,
             max_tokens=400,
             name="news-enrich-extract",
-            **model_tracing_kwargs(),
         )
     return _model
