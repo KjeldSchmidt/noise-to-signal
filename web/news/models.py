@@ -316,7 +316,7 @@ class Article(TimeStampedModel):
         related_name="articles",
     )
     title = models.CharField(max_length=300)
-    url = models.URLField()
+    url = models.URLField(max_length=2000)
     summary = models.TextField(blank=True)
     image_url = models.URLField(blank=True, max_length=1000)
     published_at = models.DateTimeField()

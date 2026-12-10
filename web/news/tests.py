@@ -244,6 +244,27 @@ class InternalArticlesApiTests(TestCase):
         self.assertEqual(article.embedding_model, "cohere.embed-multilingual-v3")
         self.assertIsNone(article.story_thread_id)
 
+    def test_upsert_accepts_long_article_url(self) -> None:
+        """RSS links often exceed Django's default URLField(200)."""
+        long_url = "https://www.example.com/news/" + ("a" * 250) + "?utm=track"
+        self.assertGreater(len(long_url), 200)
+        response = self.client.post(
+            "/api/internal/articles/",
+            data={
+                "feed_id": self.feed.id,
+                "url": long_url,
+                "title": "Long URL article",
+                "summary": "Body",
+                "published_at": "2026-11-04T10:00:00+00:00",
+                "enrichment_status": "ok",
+            },
+            content_type="application/json",
+            headers={"Authorization": "Bearer test-internal-token"},
+        )
+        self.assertEqual(response.status_code, 200)
+        article = Article.objects.get(pk=response.json()["article_id"])
+        self.assertEqual(article.url, long_url)
+
     def test_upsert_rejects_bad_embedding_size(self) -> None:
         response = self.client.post(
             "/api/internal/articles/",
