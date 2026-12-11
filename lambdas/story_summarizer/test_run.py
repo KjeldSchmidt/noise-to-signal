@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from n2s_api import (
     StorySummarizerRequest,
-    StoryThreadLocalizationDTO,
+    StoryThreadLocalizationCopy,
     StoryThreadMemberDTO,
     StoryThreadMultilangDigest,
     StoryThreadSummaryContextResponse,
@@ -42,30 +42,20 @@ class StorySummarizerTests(unittest.TestCase):
             ],
         )
         digest = StoryThreadMultilangDigest(
-            localizations=[
-                StoryThreadLocalizationDTO(
-                    language="en",
-                    label="City Quake",
-                    summary=(
-                        "A strong quake struck the city overnight. Rescue crews are responding."
-                    ),
+            en=StoryThreadLocalizationCopy(
+                label="City Quake",
+                summary=("A strong quake struck the city overnight. Rescue crews are responding."),
+            ),
+            fr=StoryThreadLocalizationCopy(
+                label="Séisme urbain",
+                summary=("Un fort séisme a frappé la ville cette nuit. Les secours interviennent."),
+            ),
+            de=StoryThreadLocalizationCopy(
+                label="Stadtbeben",
+                summary=(
+                    "Ein starkes Beben traf die Stadt über Nacht. Rettungskräfte sind im Einsatz."
                 ),
-                StoryThreadLocalizationDTO(
-                    language="fr",
-                    label="Séisme urbain",
-                    summary=(
-                        "Un fort séisme a frappé la ville cette nuit. Les secours interviennent."
-                    ),
-                ),
-                StoryThreadLocalizationDTO(
-                    language="de",
-                    label="Stadtbeben",
-                    summary=(
-                        "Ein starkes Beben traf die Stadt über Nacht. "
-                        "Rettungskräfte sind im Einsatz."
-                    ),
-                ),
-            ]
+            ),
         )
         structured = MagicMock()
         structured.invoke.return_value = digest

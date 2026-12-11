@@ -8,7 +8,8 @@ from n2s_api import PRODUCT_THREAD_LANGUAGES, StoryThreadSummaryContextResponse
 
 SUMMARY_SYSTEM = """You write neutral, non-personal digests of a developing news story thread.
 
-Return structured localizations for exactly these languages: en, fr, de.
+Return structured fields `en`, `fr`, and `de` — each with `label` and `summary`.
+All three language fields are required; never omit one.
 
 Rules:
 - For each language fill `label` (~3–6 word title) and `summary` (2–4 sentences)
@@ -17,14 +18,14 @@ Rules:
 - No reader addressing, no opinions, no speculation beyond the sources
 - Do not invent facts that are not supported by the provided articles
 - Prefer concrete details over vague phrasing
-- Labels and summaries must be in the target language for that localization
+- Labels and summaries must be in the target language for that field
 """
 
 
 def build_summary_user_message(context: StoryThreadSummaryContextResponse) -> str:
     payload = {
         "thread_label": context.label,
-        "required_languages": list(PRODUCT_THREAD_LANGUAGES),
+        "required_language_fields": list(PRODUCT_THREAD_LANGUAGES),
         "articles": [
             {
                 "title": row.title,
@@ -37,6 +38,6 @@ def build_summary_user_message(context: StoryThreadSummaryContextResponse) -> st
         ],
     }
     return (
-        "Summarize this story thread for each required language from the article list JSON:\n"
+        "Fill en, fr, and de digests for this story thread from the article list JSON:\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
     )

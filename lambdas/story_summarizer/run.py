@@ -37,7 +37,7 @@ def run_summary(story_thread_id: int) -> dict[str, Any]:
     updated = update_story_thread_summary(
         StoryThreadSummaryUpdateRequest(
             story_thread_id=story_thread_id,
-            localizations=digest.localizations,
+            localizations=digest.to_localizations(),
         )
     )
     return {

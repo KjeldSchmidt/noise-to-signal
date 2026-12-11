@@ -29,7 +29,7 @@ def get_summary_model():
             model_provider="bedrock_converse",
             region_name=_bedrock_region(),
             temperature=0.2,
-            max_tokens=1800,
+            max_tokens=4096,
             name="story-summarizer",
         )
     return _summary

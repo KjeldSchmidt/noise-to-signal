@@ -162,8 +162,8 @@ class StorySummarizerRequest(BaseModel):
         return value
 
 
-PRODUCT_THREAD_LANGUAGES: tuple[str, ...] = ("en", "fr", "de")
 ThreadLocalizationLanguage = Literal["en", "fr", "de"]
+PRODUCT_THREAD_LANGUAGES: tuple[ThreadLocalizationLanguage, ...] = ("en", "fr", "de")
 
 
 class StoryThreadMemberDTO(BaseModel):
@@ -202,31 +202,64 @@ class StoryThreadLocalizationDTO(BaseModel):
         return (value or "").strip()[:8000]
 
 
-class StoryThreadMultilangDigest(BaseModel):
-    """Structured LLM output: one localization per product language."""
+class StoryThreadLocalizationCopy(BaseModel):
+    """Label + summary for one product language (LLM structured-output block)."""
 
-    localizations: list[StoryThreadLocalizationDTO] = Field(default_factory=list)
+    label: str = Field(
+        description="Short thread title in this language (about 3–6 words); never empty.",
+    )
+    summary: str = Field(
+        description="2–4 sentence neutral digest in this language.",
+    )
+
+    @field_validator("label")
+    @classmethod
+    def _trim_label(cls, value: str) -> str:
+        return (value or "").strip()[:300]
+
+    @field_validator("summary")
+    @classmethod
+    def _trim_summary(cls, value: str) -> str:
+        return (value or "").strip()[:8000]
+
+
+class StoryThreadMultilangDigest(BaseModel):
+    """Structured LLM output with required en/fr/de blocks (not a variable list).
+
+    Fixed fields keep Bedrock tool/JSON schema from omitting a product language.
+    """
+
+    en: StoryThreadLocalizationCopy
+    fr: StoryThreadLocalizationCopy
+    de: StoryThreadLocalizationCopy
+
+    def _by_language(self) -> dict[ThreadLocalizationLanguage, StoryThreadLocalizationCopy]:
+        return {"en": self.en, "fr": self.fr, "de": self.de}
 
     @model_validator(mode="after")
-    def _require_product_languages(self) -> Self:
-        by_lang = {row.language: row for row in self.localizations}
-        missing = [code for code in PRODUCT_THREAD_LANGUAGES if code not in by_lang]
-        if missing:
-            raise ValueError(f"missing localizations for: {', '.join(missing)}")
-        # Keep stable product order; drop unexpected extras.
-        ordered: list[StoryThreadLocalizationDTO] = []
-        empty_labels: list[str] = []
-        for code in PRODUCT_THREAD_LANGUAGES:
-            row = by_lang.get(code)
-            if row is None:
-                raise ValueError(f"missing localizations for: {code}")
-            if not (row.label or "").strip():
-                empty_labels.append(code)
-            ordered.append(row)
+    def _require_nonempty_labels(self) -> Self:
+        empty_labels = [
+            code for code, block in self._by_language().items() if not (block.label or "").strip()
+        ]
         if empty_labels:
             raise ValueError(f"empty label for: {', '.join(empty_labels)}")
-        self.localizations = ordered
         return self
+
+    def to_localizations(self) -> list[StoryThreadLocalizationDTO]:
+        """Stable product-language order for the web update API."""
+        by_lang = self._by_language()
+        return [
+            StoryThreadLocalizationDTO(
+                language=code,
+                label=by_lang[code].label,
+                summary=by_lang[code].summary,
+            )
+            for code in PRODUCT_THREAD_LANGUAGES
+        ]
+
+    @property
+    def localizations(self) -> list[StoryThreadLocalizationDTO]:
+        return self.to_localizations()
 
 
 class StoryThreadSummaryUpdateRequest(BaseModel):
